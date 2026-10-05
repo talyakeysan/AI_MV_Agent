@@ -20,6 +20,7 @@ cp .env.example .env
 
 I pinned `torch==2.2.2` with `numpy==1.26.4` because 2.2.2 is the newest PyTorch release that still ships an Intel macOS wheel, and that wheel does not support NumPy 2. `sentence-transformers==3.4.1`, `apify-client==3.2.1`, and the other packages are also pinned so installs stay reproducible. The first `hash` run downloads `nomic-ai/nomic-embed-text-v1.5` from Hugging Face into the local model cache; that is the embedding model itself, not a third-party API.
 
+---
 
 ## Environment for your evaluation
 
@@ -31,6 +32,7 @@ OPENROUTER_MODEL=openai/gpt-5.2
 
 During development I temporarily used `nvidia/nemotron-3-super-120b-a12b:free` (supports JSON `response_format`) to save credits. Set `REFRESH_CACHE=1` or pass `--refresh-cache` to ignore `.cache/`.
 
+---
 
 ## Usage / output contract
 
@@ -48,6 +50,7 @@ Validate JSON purity with:
 python3 Talya_Keysan_YouTube_AI.py "https://www.youtube.com/watch?v=rSaC-YbSDpo" json | python3 -m json.tool
 ```
 
+---
 
 ## Pipeline
 
@@ -67,6 +70,7 @@ python3 Talya_Keysan_YouTube_AI.py "https://www.youtube.com/watch?v=rSaC-YbSDpo"
 
 8. Each float is formatted with 10 decimal places, joined with commas, and hashed with MD5.
 
+---
 
 ## Design decisions and revisions
 
