@@ -6,6 +6,7 @@ CLI for the AIMultiple hiring assessment. Given a YouTube song URL, I resolve th
 
 ---
 
+
 ## Setup
 
 Python 3.10+ is required.
@@ -19,6 +20,7 @@ cp .env.example .env
 
 I pinned `torch==2.2.2` with `numpy==1.26.4` because 2.2.2 is the newest PyTorch release that still ships an Intel macOS wheel, and that wheel does not support NumPy 2. `sentence-transformers==3.4.1`, `apify-client==3.2.1`, and the other packages are also pinned so installs stay reproducible. The first `hash` run downloads `nomic-ai/nomic-embed-text-v1.5` from Hugging Face into the local model cache; that is the embedding model itself, not a third-party API.
 
+
 ## Environment for your evaluation
 
 ```bash
@@ -28,6 +30,7 @@ OPENROUTER_MODEL=openai/gpt-5.2
 ```
 
 During development I temporarily used `nvidia/nemotron-3-super-120b-a12b:free` (supports JSON `response_format`) to save credits. Set `REFRESH_CACHE=1` or pass `--refresh-cache` to ignore `.cache/`.
+
 
 ## Usage / output contract
 
@@ -45,16 +48,25 @@ Validate JSON purity with:
 python3 Talya_Keysan_YouTube_AI.py "https://www.youtube.com/watch?v=rSaC-YbSDpo" json | python3 -m json.tool
 ```
 
+
 ## Pipeline
 
 1. `streamers/youtube-scraper` reads channel name and title for one video (no subtitles / AI summaries). I strip suffixes such as `VEVO`, `- Topic`, and `Official`. If the name is still ambiguous, OpenRouter returns a canonical artist string.
+
 2. OpenRouter returns the debut studio album: original edition only, Genius titles, original release order as `{"artist", "album_name", "tracks"}`. Invalid JSON is retried up to three times. I send `temperature=0` and `seed=42` when the model accepts them.
+
 3. `apify/google-search-scraper` searches `site:genius.com` for every track in one run. I keep the first matching lyric URL (ends with `-lyrics`, slug matches artist and track). Album / artist / annotation pages and non-studio editions are dropped. `apify/web-scraper` then opens the chosen URLs in one run. The page function reads `[data-lyrics-container="true"]`, removes `[data-exclude-from-selection="true"]`, turns `<br>` into newlines, and joins containers with a newline. I remap results by URL, never by dataset position.
+
 4. `tiktoken` `cl100k_base` supplies character, word, and token counts, tokens per word rounded to 2 places, and an MD5 of the lyric text.
+
 5. Analysis JSON uses the assessment example key order.
+
 6. Token counts are joined with commas and no spaces (for example `395,703,470`).
+
 7. Local `nomic-ai/nomic-embed-text-v1.5` encodes that string on CPU to 768 floats.
+
 8. Each float is formatted with 10 decimal places, joined with commas, and hashed with MD5.
+
 
 ## Design decisions and revisions
 
@@ -70,6 +82,7 @@ python3 Talya_Keysan_YouTube_AI.py "https://www.youtube.com/watch?v=rSaC-YbSDpo"
 
 **Actors and proxy.** I only use `streamers/youtube-scraper`, `apify/google-search-scraper`, and `apify/web-scraper`. I never call Genius or YouTube directly. The web scraper uses Apify residential proxy because Genius returns HTTP 403 to many datacenter IPs. Residential proxy access is required. `respectRobotsTxtFile` is off so lyric pages load; Genius otherwise blocks them via robots.txt. If a track still has no lyrics after one alternate query, I raise an error that names the track.
 
+
 ## Tests
 
 ```bash
@@ -77,6 +90,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 I cover artist cleaning, URL checks, Genius slug/apostrophe/accent matching, lyric normalization, metrics, the token string, embedding formatting on a fake 768-vector, the hash, OpenRouter field-drop retries (including temperature), and the CLI contract with mocked Apify/OpenRouter. Unit tests do not use the network.
+
 
 ## 🦢 Known limitations
 
