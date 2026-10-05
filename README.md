@@ -1,4 +1,4 @@
-# 🎀 YouTube AI Agent
+# 🎀 YouTube AI Scraping Agent
 
 <small>Hafize Talya Keysan · AIMultiple technical assessment</small>
 
