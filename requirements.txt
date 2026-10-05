@@ -1,0 +1,8 @@
+python-dotenv==1.2.4
+apify-client==3.2.1
+requests==2.34.2
+tiktoken==0.14.0
+sentence-transformers==3.4.1
+torch==2.2.2
+einops==0.8.2
+numpy==1.26.4
