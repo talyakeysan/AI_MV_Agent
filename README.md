@@ -2,7 +2,7 @@
 
 <small>🎀 Hafize Talya Keysan</small>
 
-CLI for the AIMultiple hiring assessment. Given a YouTube song URL, I resolve the artist, ask an LLM for that artist's debut studio album, scrape the original-edition Genius lyrics through Apify only, compute tiktoken metrics, and optionally embed the comma-separated token counts with local `nomic-embed-text-v1.5` to produce a final MD5.
+Given a YouTube song URL, I resolve the artist, ask an LLM for that artist's debut studio album, scrape the original-edition Genius lyrics through Apify only, compute tiktoken metrics, and optionally embed the comma-separated token counts with local `nomic-embed-text-v1.5` to produce a final MD5.
 
 ---
 
